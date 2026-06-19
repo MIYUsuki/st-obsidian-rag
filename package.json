@@ -1,0 +1,22 @@
+{
+  "name": "st-obsidian-rag-bridge",
+  "version": "1.0.0",
+  "description": "SillyTavern ↔ Obsidian RAG Bridge - 自动读取Obsidian世界书,向量检索,动态注入ST对话",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.0",
+    "express": "^4.21.0",
+    "cors": "^2.8.5",
+    "gray-matter": "^4.0.3",
+    "better-sqlite3": "^11.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "",
+  "license": "MIT"
+}

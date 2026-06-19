@@ -1,0 +1,8 @@
+{
+  "name": "Obsidian RAG Bridge",
+  "version": "2.0.0",
+  "description": "纯浏览器端RAG。粘贴Obsidian世界书→自动分块→向量检索→动态注入ST对话。零依赖零配置。",
+  "author": "",
+  "entry": "index.js",
+  "requires": []
+}
