@@ -417,22 +417,69 @@ function setProg(pct, txt) {
   if (pc) pc.style.display = pct > 0 && pct < 100 ? 'block' : 'none';
 }
 
+let uiInjected = false;
+let injectAttempts = 0;
+const MAX_ATTEMPTS = 60;
+
 async function initUI() {
-  const tryInject = () => {
-    for (const sel of ['#extensions_settings', '#extensions_panel', '.extensions_block', '#rm_extensions_block']) {
-      const p = document.querySelector(sel);
-      if (p) {
-        const d = document.createElement('div');
-        d.innerHTML = html();
-        p.appendChild(d);
+  // selectors covering ST v1.10 ~ v1.12+
+  const SELECTORS = [
+    '#extensions_settings',
+    '#extensions_settings_panel',
+    '#extensions_panel',
+    '#extensions_settings_container',
+    '.extensions_block',
+    '.extensions-settings',
+    '[data-extension-settings]',
+    '#rm_extensions_block',
+  ];
+
+  function tryInject() {
+    injectAttempts++;
+    for (const sel of SELECTORS) {
+      const el = document.querySelector(sel);
+      if (el && !el.querySelector(`#${EXT}-panel`)) {
+        const div = document.createElement('div');
+        div.id = `${EXT}-container`;
+        div.innerHTML = html();
+        el.appendChild(div);
+        console.log(`[${EXT}] UI injected into "${sel}" (attempt ${injectAttempts})`);
+        uiInjected = true;
         bindUI();
         loadConfig();
-        return;
+        return true;
       }
     }
-    setTimeout(tryInject, 600);
-  };
-  setTimeout(tryInject, 300);
+    return false;
+  }
+
+  if (tryInject()) return;
+
+  // Watch for dynamic DOM insertion of extension panel
+  const observer = new MutationObserver(() => {
+    if (uiInjected) { observer.disconnect(); return; }
+    if (tryInject()) observer.disconnect();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // Periodic retry
+  const ival = setInterval(() => {
+    if (uiInjected || injectAttempts >= MAX_ATTEMPTS) { clearInterval(ival); return; }
+    if (tryInject()) clearInterval(ival);
+    // Last resort: inject as floating panel
+    if (injectAttempts >= MAX_ATTEMPTS - 3 && !uiInjected) {
+      console.log(`[${EXT}] Falling back to floating panel`);
+      const div = document.createElement('div');
+      div.id = `${EXT}-container`;
+      div.style.cssText = 'position:fixed;top:60px;right:10px;z-index:99999;width:420px;max-height:90vh;overflow-y:auto;background:#111;border:2px solid #555;border-radius:6px;padding:10px;';
+      div.innerHTML = html();
+      document.body.appendChild(div);
+      uiInjected = true;
+      bindUI();
+      loadConfig();
+      clearInterval(ival);
+    }
+  }, 800);
 }
 
 function loadConfig() {
