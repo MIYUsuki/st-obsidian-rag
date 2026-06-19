@@ -8,25 +8,14 @@ SillyTavern 扩展。纯浏览器端运行，零依赖零配置。
 
 ## 安装 (30秒)
 
-### 方式 A: Git URL (推荐)
-
-1. 推送到 GitHub / GitLab
-2. ST → 扩展面板 → 安装扩展 → 输入 Git URL:
-   ```
-   https://github.com/<你的用户名>/st-obsidian-rag
-   ```
-3. ST 自动克隆并安装
-
-### 方式 B: 手动复制
-
-1. 将整个 `st-obsidian-rag/` 文件夹复制到:
+1. 将 `extension/` 文件夹复制到 ST 的扩展目录:
    ```
    SillyTavern/data/default-user/extensions/obsidian-rag/
    ```
 
-### 配置
+2. 重启 SillyTavern
 
-打开「扩展」面板 → 找到「Obsidian RAG Bridge」
+3. 打开「扩展」面板 → 找到「Obsidian RAG Bridge」
 
 4. 填入 Embedding API 信息:
    - 本地 Ollama: URL `http://localhost:11434/v1` Key `ollama` Model `bge-m3`
